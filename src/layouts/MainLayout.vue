@@ -7,7 +7,6 @@
       :class="ui.dark ? 'bg-grey-9 text-white' : 'bg-teal-8 text-white'"
     >
       <q-toolbar>
-        <!-- Menu button only when logged in -->
         <q-btn
           flat
           dense
@@ -89,20 +88,23 @@
             <q-item-section>Invoice</q-item-section>
           </q-item>
         </q-list>
-
-        <div
-          :class="ui.dark ? 'text-grey-4' : 'text-grey-6'"
-          class="text-caption q-mt-md"
-        >
-          
-        </div>
       </div>
     </q-drawer>
 
-    <!-- PAGE CONTENT -->
+    <!-- PAGE CONTENT (ONLY ONE router-view) -->
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <!-- FOOTER -->
+    <q-footer
+      v-if="isLoggedIn"
+      bordered
+      class="text-center q-pa-sm"
+      :class="ui.dark ? 'bg-grey-9 text-grey-4' : 'bg-grey-2 text-grey-7'"
+    >
+      © 2025 Naimur--Restaurant Management System
+    </q-footer>
   </q-layout>
 </template>
 
@@ -117,10 +119,8 @@ const router = useRouter()
 const auth = useAuthStore()
 
 const isLoggedIn = computed(() => !!auth.currentUser)
-
 const leftDrawerOpen = ref(false)
 
-// login হলে drawer open, logout হলে close
 watch(
   isLoggedIn,
   (val) => {

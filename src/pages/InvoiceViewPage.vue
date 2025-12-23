@@ -88,7 +88,7 @@ const router = useRouter()
 const route = useRoute()
 const store = useOrdersStore()
 
-// ✅ invoice id route param থেকে নিবো
+
 const invoice = computed(() => store.getById(route.params.id))
 
 function printInvoice() {
