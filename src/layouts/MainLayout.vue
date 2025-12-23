@@ -15,7 +15,7 @@
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
-        <q-toolbar-title>Checkout Counter</q-toolbar-title>
+        <q-toolbar-title>Restaurant Management System</q-toolbar-title>
 
         <q-space />
 
