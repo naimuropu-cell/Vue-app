@@ -30,7 +30,19 @@
         <q-card class="q-pa-md">
           <div class="text-subtitle1 text-weight-bold q-mb-sm">Order Information</div>
 
-          <q-input v-model="form.customer" label="Customer Name" filled />
+          <!-- ✅ Customer Suggestion + Auto Fill -->
+          <q-select
+            v-model="form.customer"
+            filled
+            use-input
+            hide-selected
+            fill-input
+            input-debounce="200"
+            label="Customer Name"
+            :options="customerOptions"
+            @filter="onCustomerFilter"
+          />
+
           <q-input v-model="form.phone" label="Phone Number" filled />
           <q-input v-model="form.table" label="Table Number" filled />
           <q-input v-model="form.seat" label="Seat Number" filled />
@@ -109,17 +121,21 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useItemsStore } from 'src/stores/items'
 import { useOrdersStore } from 'src/stores/orders'
+import { useCustomersStore } from 'src/stores/customers'
 
 const router = useRouter()
 const itemsStore = useItemsStore()
 const ordersStore = useOrdersStore()
+const customersStore = useCustomersStore()
 
+/* -------------------------
+   Items + Select
+-------------------------- */
 const items = computed(() => itemsStore.items)
-
 const selected = reactive({})
 
 const form = reactive({
@@ -141,12 +157,70 @@ const total = computed(() =>
   Object.values(selected).reduce((sum, it) => sum + it.price * it.qty, 0)
 )
 
+/* -------------------------
+   Customer Suggestions
+-------------------------- */
+const customerInput = ref('')
+
+const customerOptions = computed(() => {
+  const q = customerInput.value.trim().toLowerCase()
+  const list = customersStore.recentCustomers || []
+
+  if (!q) return list.slice(0, 8).map((c) => c.name).filter(Boolean)
+
+  return list
+    .filter((c) => String(c.name || '').toLowerCase().includes(q))
+    .slice(0, 8)
+    .map((c) => c.name)
+    .filter(Boolean)
+})
+
+function onCustomerFilter(val, update) {
+  update(() => {
+    customerInput.value = val
+  })
+}
+
+// auto-fill phone when customer selected/typed matches
+watch(
+  () => form.customer,
+  (val) => {
+    const name = String(val || '').trim()
+    if (!name) return
+
+    const match = customersStore.findByName(name)?.[0]
+    if (match && !form.phone) {
+      form.phone = match.phone || ''
+    }
+  }
+)
+
+// auto-fill name when phone matches
+watch(
+  () => form.phone,
+  (val) => {
+    const match = customersStore.getByPhone(val)
+    if (match && !form.customer) {
+      form.customer = match.name || ''
+    }
+  }
+)
+
+/* -------------------------
+   Submit Order
+-------------------------- */
 function submit() {
   const list = Object.values(selected)
   if (!list.length) {
     alert('Select at least one item')
     return
   }
+
+  // ✅ Save/Update customer record
+  customersStore.upsertCustomer({
+    name: form.customer,
+    phone: form.phone,
+  })
 
   ordersStore.create({
     customer: form.customer,
@@ -157,7 +231,7 @@ function submit() {
     total: total.value,
   })
 
-  // optional: clear selection after submit
+  // clear selected
   Object.keys(selected).forEach((k) => delete selected[k])
 
   router.push('/invoice')
@@ -168,8 +242,7 @@ function submit() {
 -------------------------- */
 const orderQ = ref('')
 const itemFilter = ref(null)
-
-const orders = computed(() => ordersStore.orders)
+const orders = computed(() => ordersStore.orders || [])
 
 const itemOptions = computed(() => {
   const set = new Set()
@@ -195,9 +268,14 @@ const filteredOrders = computed(() => {
 })
 
 function openInvoice(order) {
-  // current invoice set করে invoice page খুলে দেই
-  ordersStore.currentInvoice = order
-  localStorage.setItem('naimurCafe_current_invoice_v1', JSON.stringify(order))
-  router.push('/invoice')
+  // ✅ store method থাকলে সেটাই use করবে
+  if (typeof ordersStore.setCurrent === 'function') {
+    ordersStore.setCurrent(order)
+  } else {
+    // fallback
+    ordersStore.currentInvoice = order
+    localStorage.setItem('naimurCafe_current_invoice_v1', JSON.stringify(order))
+  }
+  router.push(`/invoice/${order.id}`)
 }
 </script>

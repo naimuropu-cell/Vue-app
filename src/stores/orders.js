@@ -22,23 +22,23 @@ export const useOrdersStore = defineStore('orders', {
   }),
 
   getters: {
-    // ✅ Latest first
+    
     allOrders: (state) => state.orders,
 
-    // ✅ Upcoming orders (latest 5)
+    
     upcomingOrders: (state) => state.orders.slice(0, 5),
 
-    // ✅ Previous orders (older)
+    
     previousOrders: (state) => state.orders.slice(5),
   },
 
   actions: {
-    // ✅ Create new order / invoice
+   
     create(order) {
       const data = {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
         ...order,
-        createdAt: Date.now(), // important for sorting
+        createdAt: Date.now(), 
       }
 
       this.orders.unshift(data)
@@ -48,20 +48,20 @@ export const useOrdersStore = defineStore('orders', {
       writeLS(LS_CURRENT, data)
     },
 
-    // ✅ Get invoice by id (for InvoiceViewPage)
+   
     getById(id) {
       return this.orders.find(
         (o) => String(o.id) === String(id)
       )
     },
 
-    // ✅ Set current invoice manually (optional)
+    
     setCurrent(invoice) {
       this.currentInvoice = invoice
       writeLS(LS_CURRENT, invoice)
     },
 
-    // ✅ Clear all orders (optional / future use)
+   
     clearAll() {
       this.orders = []
       this.currentInvoice = null
