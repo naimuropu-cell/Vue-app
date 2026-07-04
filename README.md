@@ -154,4 +154,6 @@ This project was developed to simplify restaurant operations by providing an eff
 
 ## 📄 License
 
-This project is developed for educational and portfolio purposes.
+This project is developed for educational and portfolio purposes. 
+
+## End
