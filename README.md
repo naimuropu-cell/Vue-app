@@ -145,6 +145,7 @@ This project was developed to simplify restaurant operations by providing an eff
 ## 👨‍💻 Author
 
 **Md. Naimur Rahman Apu**
+**Software QA Engineer**
 
 - 📧 Email: naimurrahmanapu@gmail.com
 - 💼 LinkedIn: https://linkedin.com/in/md-naimur-rahman-apu
