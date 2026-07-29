@@ -148,7 +148,7 @@ This project was developed to simplify restaurant operations by providing an eff
 **Software QA Engineer**
 
 - 📧 Email: naimurrahmanapu@gmail.com
-- 💼 LinkedIn: https://linkedin.com/in/md-naimur-rahman-apu
+- 💼 LinkedIn: https://linkedin.com/in/naimur-rahman-apu
 - 💻 GitHub: https://github.com/naimuropu-cell
 
 ---
